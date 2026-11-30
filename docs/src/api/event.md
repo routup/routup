@@ -12,6 +12,7 @@ interface IAppEvent {
     readonly method: MethodNameLike;
     readonly mountPath: string;
     readonly route?: AppEventRoute;
+    readonly error?: AppError;
     readonly headers: Headers;
     readonly searchParams: URLSearchParams;
     readonly response: AppResponse;
@@ -35,6 +36,7 @@ The type of the `event` argument of every handler.
 | `method` | `MethodNameLike` | Request method |
 | `mountPath` | `string` | The part of `path` the running handler's route matched; `/` for a route without a path |
 | `route` | `AppEventRoute \| undefined` | The last method-bound route that ran in this request |
+| `error` | `AppError \| undefined` | The pending error no error handler answered; see [Reading the Pending Error](/guide/error-handling#reading-the-pending-error) |
 | `headers` | `Headers` | Request headers |
 | `searchParams` | `URLSearchParams` | Query parameters, parsed on first read |
 | `response` | `AppResponse` | Status and headers of the response under construction |
@@ -46,7 +48,7 @@ The type of the `event` argument of every handler.
 | `nextResult` | `Promise<Response \| undefined> \| undefined` | The promise of the first `next()` call |
 | `whenNextCalled()` | `Promise<void>` | Resolves once `next()` is called |
 
-- Each handler gets its own event. `store`, `response` and `route` belong to the request and are shared by all of them. `params`, `mountPath` and `signal` can differ per handler.
+- Each handler gets its own event. `store`, `response`, `route` and `error` belong to the request and are shared by all of them. `params`, `mountPath` and `signal` can differ per handler.
 - `route` is `undefined` until a method-bound route ran: in a middleware before its `event.next()`, and for a request that only middleware handled.
 
 ### event.next()

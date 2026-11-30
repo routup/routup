@@ -68,6 +68,7 @@ export class PipelineStep implements IPipelineStep {
             appOptions: state.appOptions,
             signal: this.signal,
             route: () => state.route,
+            error: () => state.error,
             next: (_event, error) => this.next(error),
         });
 
