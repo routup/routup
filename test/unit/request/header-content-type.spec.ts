@@ -148,6 +148,18 @@ describe('assertRequestContentType with { optional: true }', () => {
             .toThrow('The Content-Type header is missing.');
     });
 
+    it('should throw 415 for an empty content-type without framing headers', () => {
+        const event = createTestEvent('/', {
+            method: 'POST',
+            body: new ReadableStream(),
+            duplex: 'half',
+            headers: { 'content-type': '' },
+        } as RequestInit);
+
+        expect(() => assertRequestContentType(event, 'application/json', { optional: true }))
+            .toThrow('The Content-Type header is missing.');
+    });
+
     it('should return string | undefined only with the option', () => {
         const event = createTestEvent('/', { method: 'POST' });
 

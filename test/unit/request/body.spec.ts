@@ -53,4 +53,16 @@ describe('hasRequestBody', () => {
 
         expect(hasRequestBody(event)).toBe(false);
     });
+
+    it('should treat an empty content-type without framing headers as a body', () => {
+        const event = createTestEvent('/', {
+            method: 'POST',
+            body: new ReadableStream(),
+            duplex: 'half',
+            headers: { 'content-type': '' },
+        } as RequestInit);
+
+        expect(event.headers.has('content-type')).toBe(true);
+        expect(hasRequestBody(event)).toBe(true);
+    });
 });
