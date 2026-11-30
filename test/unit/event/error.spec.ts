@@ -101,6 +101,27 @@ describe('event.error', () => {
         expect(observed[0]!.after).toBeUndefined();
     });
 
+    it('should stay set when a core middleware answers after a downstream failure', async () => {
+        const observed: Observed[] = [];
+        const app = new App();
+
+        app.use(observe(observed));
+        app.use(defineCoreHandler(async (event) => {
+            const response = await event.next();
+
+            return response ?? new Response('unavailable', { status: 503 });
+        }));
+        app.get('/', defineCoreHandler(() => {
+            throw new AppError({ status: 418, message: 'teapot' });
+        }));
+
+        const response = await app.fetch(createTestRequest('/'));
+
+        expect(response.status).toBe(503);
+        expect(observed[0]!.response!.status).toBe(503);
+        expect(observed[0]!.after!.status).toBe(418);
+    });
+
     it('should name the error an error handler threw', async () => {
         const observed: Observed[] = [];
         const app = new App();

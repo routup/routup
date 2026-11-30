@@ -108,11 +108,14 @@ export interface IAppEvent {
      * When `event.next()` resolved to `undefined`, a set `error` is the
      * one the fallback response reports (`error.status || 500`), and an
      * unset one means the 404 fallback (or the `Allow` response of an
-     * `OPTIONS` request). An error handler that answers clears it.
+     * `OPTIONS` request). An error handler that answers clears it; a
+     * core middleware that answers after a downstream failure does
+     * not, so a response from `event.next()` takes precedence.
      *
-     * Always `undefined` in a core handler before `event.next()`: core
-     * handlers run only while no error is pending. Inside an error
-     * handler it is the error the handler received. A global
+     * `undefined` in a core handler before `event.next()`, unless a
+     * global `timeout` fired: core handlers run only while no error is
+     * pending. Inside an error handler it is, at entry, the error the
+     * handler received. A global
      * `timeout` answers the client with 408 while the handlers may
      * still run: `event.next()` can resolve later, with a value the
      * client never got.

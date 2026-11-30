@@ -109,6 +109,7 @@ app.use(defineCoreHandler(async (event) => {
 }));
 ```
 
+- A response from `event.next()` takes precedence: a middleware that answers after a downstream failure does not clear `event.error`, only an error handler that answers does.
 - It is `undefined` in a core handler before `event.next()`, because core handlers run only while no error is pending.
 - An unanswered `OPTIONS` request gets the `Allow` response instead of the 404 fallback.
 - A global `timeout` answers the client with 408 while the handlers may still run, so `event.next()` can resolve later with a value the client never got.
