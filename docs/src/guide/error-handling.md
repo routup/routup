@@ -86,6 +86,33 @@ When no handler produces a response, `app.fetch()` builds one:
 - A request accepts JSON when it has no `Accept` header, or when its `Accept` header lists `*/*`, `application/*`, `application/json` or a `+json` type with a quality above 0.
 - Headers set on `event.response` before the failure are kept.
 
+## Reading the Pending Error
+
+`event.error` is the pending error of the request: the error a handler threw or passed to `event.next(error)` that no error handler answered. An error handler that answers clears it. A middleware that wraps `event.next()` reads it afterwards to learn the status of the fallback:
+
+```typescript
+app.use(defineCoreHandler(async (event) => {
+    const response = await event.next();
+
+    let status: number;
+    if (response) {
+        status = response.status;
+    } else if (event.error) {
+        status = event.error.status || 500;
+    } else {
+        status = 404;
+    }
+
+    console.log(event.method, event.path, status);
+
+    return response;
+}));
+```
+
+- It is `undefined` in a core handler before `event.next()`, because core handlers run only while no error is pending.
+- An unanswered `OPTIONS` request gets the `Allow` response instead of the 404 fallback.
+- A global `timeout` answers the client with 408 while the handlers may still run, so `event.next()` can resolve later with a value the client never got.
+
 ## Checking for an `AppError`
 
 `isError(value)` is `true` for an `AppError`, including one returned by `createError()`, and `false` for a plain `Error`. It checks a marker instead of `instanceof`, so it also recognises an `AppError` created by another copy of routup.

@@ -1,5 +1,6 @@
 import type { AppOptions } from '../app/types.ts';
 import type { MethodNameLike } from '../constants.ts';
+import type { AppError } from '../error/module.ts';
 import type {
     AppEventRoute,
     AppRequest,
@@ -35,6 +36,11 @@ export type AppEventContext = {
      * `await event.next()`. Omit it and `event.route` is `undefined`.
      */
     route?: () => AppEventRoute | undefined;
+    /**
+     * Reads the value of `event.error`: the request's pending error,
+     * on each access. Omit it and `event.error` is `undefined`.
+     */
+    error?: () => AppError | undefined;
     next: (event: IAppEvent, error?: Error) => Promise<Response | undefined>;
 };
 
@@ -107,6 +113,10 @@ export class AppEvent implements IAppEvent {
 
     get route(): AppEventRoute | undefined {
         return this._context.route?.();
+    }
+
+    get error(): AppError | undefined {
+        return this._context.error?.();
     }
 
     get nextCalled(): boolean {

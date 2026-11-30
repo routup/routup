@@ -242,10 +242,22 @@ describe('src/app/pipeline/state (PipelineState)', () => {
             const routup = buildEvent(new PipelineState(createTestRequest('/')));
 
             expect('dispatched' in routup).toBe(false);
-            expect('error' in routup).toBe(false);
             expect('appPath' in routup).toBe(false);
             expect('methodsAllowed' in routup).toBe(false);
             expect('setNext' in routup).toBe(false);
+        });
+
+        it('should expose the pending error read-only', async () => {
+            const state = new PipelineState(createTestRequest('/'));
+            const routup = buildEvent(state);
+
+            await routup.next(new Error('test error'));
+
+            expect(routup.error).toBe(state.error);
+            expect(() => {
+                (routup as { error?: unknown }).error = undefined;
+            }).toThrow(TypeError);
+            expect(state.error).toBeDefined();
         });
     });
 });

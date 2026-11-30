@@ -1,6 +1,7 @@
 import type { ServerRequest } from 'srvx';
 import type { AppOptions } from '../app/types.ts';
 import type { MethodNameLike } from '../constants.ts';
+import type { AppError } from '../error/module.ts';
 
 export type AppResponse = {
     status: number;
@@ -98,6 +99,25 @@ export interface IAppEvent {
      * names the route that threw.
      */
     readonly route?: AppEventRoute;
+
+    /**
+     * The request's pending error: the error a handler threw or passed
+     * to `event.next(error)` that no error handler has answered yet.
+     * Request-wide like `route`, so read it after `await event.next()`.
+     *
+     * When `event.next()` resolved to `undefined`, a set `error` is the
+     * one the fallback response reports (`error.status || 500`), and an
+     * unset one means the 404 fallback (or the `Allow` response of an
+     * `OPTIONS` request). An error handler that answers clears it.
+     *
+     * Always `undefined` in a core handler before `event.next()`: core
+     * handlers run only while no error is pending. Inside an error
+     * handler it is the error the handler received. A global
+     * `timeout` answers the client with 408 while the handlers may
+     * still run: `event.next()` can resolve later, with a value the
+     * client never got.
+     */
+    readonly error?: AppError;
 
     /**
      * Web Standard Headers from the request.

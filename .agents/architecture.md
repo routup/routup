@@ -128,6 +128,7 @@ The `AppEvent` (implementing `IAppEvent`) is the central object passed to every 
 | `method` | `MethodNameLike` | HTTP method |
 | `mountPath` | `string` | Concrete path prefix the running handler's route consumed (per handler) |
 | `route` | `AppEventRoute \| undefined` | Last method-bound route dispatched (`path`, `pathPrefix`, `method`), request-wide; `pathPrefix` is stored on `Route` at registration and composed in `flatten()` |
+| `error` | `AppError \| undefined` | Pending error no error handler answered, request-wide; read after `await event.next()` (#1008) |
 | `headers` | `Headers` | Request headers |
 | `searchParams` | `URLSearchParams` | Query string parameters |
 | `response` | `AppResponse` | Response accumulator for status and headers |
