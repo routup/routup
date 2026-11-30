@@ -29,6 +29,18 @@ describe('hasRequestBody', () => {
         expect(run({ body: 'xyz', headers: { 'content-length': '3, 3' } })).toBe(true);
     });
 
+    it('should treat an empty framing header as present', () => {
+        const stream = (headers: Record<string, string>) => hasRequestBody(createTestEvent('/', {
+            method: 'POST',
+            body: new ReadableStream(),
+            duplex: 'half',
+            headers,
+        } as RequestInit));
+
+        expect(stream({ 'content-length': '' })).toBe(true);
+        expect(stream({ 'transfer-encoding': '' })).toBe(true);
+    });
+
     it('should decide by content-type without framing headers', () => {
         expect(run({ body: 'xyz', headers: { 'content-type': 'text/plain' } })).toBe(true);
 

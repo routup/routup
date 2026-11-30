@@ -25,9 +25,10 @@ function matchNormalizedMediaType(actual: string, pattern: string) : boolean {
     }
 
     const [actualType, actualSubtype] = actual.split('/') as [string, string];
-    const [patternType, patternSubtype] = pattern.split('/');
+    const patternParts = pattern.split('/');
+    const [patternType, patternSubtype] = patternParts;
 
-    if (!patternSubtype || patternType !== actualType) {
+    if (patternParts.length !== 2 || !patternSubtype || patternType !== actualType) {
         return false;
     }
 

@@ -17,13 +17,14 @@ export function hasRequestBody(event: IAppEvent) : boolean {
         return false;
     }
 
-    if (getRequestHeader(event, HeaderName.TRANSFER_ENCODING)) {
+    // presence, not truthiness: an empty value is an invalid one
+    if (getRequestHeader(event, HeaderName.TRANSFER_ENCODING) !== null) {
         return true;
     }
 
     const contentLength = getRequestHeader(event, HeaderName.CONTENT_LENGTH);
 
-    if (contentLength) {
+    if (contentLength !== null) {
         return !(/^\d+$/.test(contentLength) && Number(contentLength) === 0);
     }
 

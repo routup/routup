@@ -229,5 +229,7 @@ describe('matchMediaType', () => {
     it('should not match a pattern that is not a media type', () => {
         expect(matchMediaType('application/json', 'json')).toBe(false);
         expect(matchMediaType('application/json', '*/*')).toBe(false);
+        expect(matchMediaType('text/plain', 'text/*/junk')).toBe(false);
+        expect(matchMediaType('text/plain', 'text/plain/junk')).toBe(false);
     });
 });
