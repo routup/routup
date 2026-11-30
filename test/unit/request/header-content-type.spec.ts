@@ -216,6 +216,7 @@ describe('matchMediaType', () => {
         expect(matchMediaType('application/problem+json', 'application/*+json')).toBe(true);
         expect(matchMediaType('application/json', 'application/*+json')).toBe(false);
         expect(matchMediaType('application/problem+xml', 'application/*+json')).toBe(false);
+        expect(matchMediaType('application/+json', 'application/*+json')).toBe(false);
     });
 
     it('should not match a malformed media type', () => {

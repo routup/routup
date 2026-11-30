@@ -9,7 +9,8 @@ import { getRequestHeader } from './header.ts';
  *
  * An invalid Content-Length counts as a body, so a validator checks it
  * instead of letting it through. Without Transfer-Encoding and
- * Content-Length (a hand-built Request, HTTP/2), a Content-Type marks a body.
+ * Content-Length (a hand-built Request, HTTP/2), a Content-Type marks a body;
+ * a body sent with none of the three headers counts as no body.
  */
 export function hasRequestBody(event: IAppEvent) : boolean {
     if (event.request.body === null) {

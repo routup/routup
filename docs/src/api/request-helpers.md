@@ -26,7 +26,7 @@ Check whether the request has a body, decided by the message framing ([RFC 9112,
 - `request.body` is `null`: no body.
 - A `Transfer-Encoding` header: a body.
 - A `Content-Length` header: a body unless it is `0`. An invalid value counts as a body, so a validator still checks it.
-- Neither header: a body when a `Content-Type` is sent (a hand-built `Request`, HTTP/2).
+- Neither header: a body when a `Content-Type` is sent (a hand-built `Request`, HTTP/2). A body sent with none of the three headers counts as no body.
 
 ```typescript
 declare function hasRequestBody(event: IAppEvent): boolean;

@@ -36,7 +36,9 @@ function matchNormalizedMediaType(actual: string, pattern: string) : boolean {
     }
 
     if (patternSubtype.startsWith('*+')) {
-        return actualSubtype.endsWith(patternSubtype.slice(1));
+        const suffix = patternSubtype.slice(1);
+
+        return actualSubtype.length > suffix.length && actualSubtype.endsWith(suffix);
     }
 
     return false;
