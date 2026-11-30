@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import {
+    describe,
+    expect,
+    expectTypeOf,
+    it,
+} from 'vitest';
 import {
     App,
     AppError,
     assertRequestContentType,
     defineCoreHandler,
+    matchMediaType,
+    matchRequestContentType,
 } from '../../../src';
 import { createTestEvent, createTestRequest } from '../../helpers';
 
@@ -107,5 +114,119 @@ describe('assertRequestContentType', () => {
         expect(statusOf(run('image/png garbage', 'image/*'))).toBe(400);
         expect(statusOf(run('text/ plain', 'text/plain'))).toBe(400);
         expect(run('text/plain;charset=utf-8', 'text/plain')()).toBe('text/plain');
+    });
+});
+
+describe('assertRequestContentType with { optional: true }', () => {
+    it('should return undefined for a request without a body', () => {
+        const event = createTestEvent('/', { method: 'POST' });
+
+        expect(assertRequestContentType(event, 'application/json', { optional: true })).toBeUndefined();
+    });
+
+    it('should still assert a request with a body', () => {
+        const event = createTestEvent('/', {
+            method: 'POST',
+            body: 'x',
+            headers: { 'content-type': 'text/plain' },
+        });
+
+        expect(statusOf(() => assertRequestContentType(event, 'application/json', { optional: true }))).toBe(415);
+    });
+
+    it('should throw 415 for a body without a content-type', () => {
+        // a stream body, since a string body makes Request add a text/plain content-type
+        const event = createTestEvent('/', {
+            method: 'POST',
+            body: new ReadableStream(),
+            duplex: 'half',
+            headers: { 'content-length': '1' },
+        } as RequestInit);
+
+        expect(event.headers.get('content-type')).toBeNull();
+        expect(() => assertRequestContentType(event, 'application/json', { optional: true }))
+            .toThrow('The Content-Type header is missing.');
+    });
+
+    it('should return string | undefined only with the option', () => {
+        const event = createTestEvent('/', { method: 'POST' });
+
+        expectTypeOf(() => assertRequestContentType(event, 'text/plain')).returns.toEqualTypeOf<string>();
+        expectTypeOf(() => assertRequestContentType(event, 'text/plain', { optional: true }))
+            .returns.toEqualTypeOf<string | undefined>();
+        expectTypeOf(() => assertRequestContentType(event, 'text/plain', { optional: false }))
+            .returns.toEqualTypeOf<string>();
+    });
+
+    it('should throw 415 for a request without a body when not optional', () => {
+        const event = createTestEvent('/', { method: 'POST' });
+
+        expect(statusOf(() => assertRequestContentType(event, 'application/json'))).toBe(415);
+    });
+});
+
+describe('matchRequestContentType', () => {
+    function match(contentType: string | undefined, type: string) {
+        const event = createTestEvent('/', {
+            method: 'POST',
+            headers: contentType === undefined ? {} : { 'content-type': contentType },
+        });
+
+        return matchRequestContentType(event, type);
+    }
+
+    it('should match without a content-type header', () => {
+        expect(match(undefined, 'application/json')).toBe(true);
+    });
+
+    it('should resolve an extension', () => {
+        expect(match('application/json; charset=utf-8', 'json')).toBe(true);
+        expect(match('text/plain', 'json')).toBe(false);
+    });
+
+    it('should match type wildcards', () => {
+        expect(match('text/csv', 'text/*')).toBe(true);
+        expect(match('application/csv', 'text/*')).toBe(false);
+    });
+
+    it('should match +suffix patterns', () => {
+        expect(match('Application/Vnd.Api+JSON', 'application/*+json')).toBe(true);
+        expect(match('application/json', 'application/*+json')).toBe(false);
+    });
+
+    it('should not match a malformed header', () => {
+        expect(match('application', 'application/*')).toBe(false);
+        expect(match('json', 'application/*+json')).toBe(false);
+    });
+});
+
+describe('matchMediaType', () => {
+    it('should match exactly, ignoring case and parameters', () => {
+        expect(matchMediaType('Application/JSON; charset=utf-8', 'application/json')).toBe(true);
+        expect(matchMediaType('application/json', 'Application/JSON; charset=utf-8')).toBe(true);
+        expect(matchMediaType('application/json', 'text/json')).toBe(false);
+    });
+
+    it('should match type wildcards', () => {
+        expect(matchMediaType('text/csv', 'text/*')).toBe(true);
+        expect(matchMediaType('image/png', 'text/*')).toBe(false);
+    });
+
+    it('should match +suffix patterns', () => {
+        expect(matchMediaType('application/problem+json', 'application/*+json')).toBe(true);
+        expect(matchMediaType('application/json', 'application/*+json')).toBe(false);
+        expect(matchMediaType('application/problem+xml', 'application/*+json')).toBe(false);
+    });
+
+    it('should not match a malformed media type', () => {
+        expect(matchMediaType('application', 'application/*')).toBe(false);
+        expect(matchMediaType('application/', 'application/*')).toBe(false);
+        expect(matchMediaType('text/ plain', 'text/*')).toBe(false);
+        expect(matchMediaType('', 'text/*')).toBe(false);
+    });
+
+    it('should not match a pattern that is not a media type', () => {
+        expect(matchMediaType('application/json', 'json')).toBe(false);
+        expect(matchMediaType('application/json', '*/*')).toBe(false);
     });
 });

@@ -44,6 +44,7 @@ All helpers are standalone, tree-shakeable functions that take `event: IAppEvent
 | `read*` | Async I/O read, cached in `event.store` | Yes | Yes | — |
 | `use*` | Create an object, cached in `event.store` | Yes | No | `useRequestNegotiator` |
 | `is*` | Boolean check | No | No | `isRequestCacheable` |
+| `has*` | Boolean presence check | No | No | `hasRequestBody` |
 | `match*` | Pattern match check | No | No | `matchRequestContentType` |
 | `append*` | Add to existing value | No | No | `appendResponseHeader`, `appendResponseHeaderDirective` |
 | `create*` | Factory, returns a new object | No | No | `createEventStream` |

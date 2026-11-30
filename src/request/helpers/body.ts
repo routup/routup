@@ -1,0 +1,30 @@
+import { HeaderName } from '../../constants.ts';
+import type { IAppEvent } from '../../event/index.ts';
+import { getRequestHeader } from './header.ts';
+
+/**
+ * Whether the request has a body, decided by the message framing
+ * (RFC 9112, section 6.3), not by `request.body` alone: behind the
+ * Node.js listener every request except GET and HEAD has a body stream.
+ *
+ * An invalid Content-Length counts as a body, so a validator checks it
+ * instead of letting it through. Without Transfer-Encoding and
+ * Content-Length (a hand-built Request, HTTP/2), a Content-Type marks a body.
+ */
+export function hasRequestBody(event: IAppEvent) : boolean {
+    if (event.request.body === null) {
+        return false;
+    }
+
+    if (getRequestHeader(event, HeaderName.TRANSFER_ENCODING)) {
+        return true;
+    }
+
+    const contentLength = getRequestHeader(event, HeaderName.CONTENT_LENGTH);
+
+    if (contentLength) {
+        return !(/^\d+$/.test(contentLength) && Number(contentLength) === 0);
+    }
+
+    return !!getRequestHeader(event, HeaderName.CONTENT_TYPE);
+}

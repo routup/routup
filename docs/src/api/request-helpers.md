@@ -1,6 +1,6 @@
 # Request Helpers
 
-All request helpers take an `IAppEvent` as the first argument.
+All request helpers take an `IAppEvent` as the first argument, except `matchMediaType`, which works on a plain media type string.
 
 ## Headers & Content Negotiation
 
@@ -19,9 +19,47 @@ declare function getRequestHeader(
 const auth = getRequestHeader(event, 'authorization');
 ```
 
+### `hasRequestBody`
+
+Check whether the request has a body, decided by the message framing ([RFC 9112, section 6.3](https://www.rfc-editor.org/rfc/rfc9112#section-6.3)) rather than by `request.body`: behind the Node.js listener every request except `GET` and `HEAD` has a body stream, even a `POST` sent without one.
+
+- `request.body` is `null`: no body.
+- A `Transfer-Encoding` header: a body.
+- A `Content-Length` header: a body unless it is `0`. An invalid value counts as a body, so a validator still checks it.
+- Neither header: a body when a `Content-Type` is sent (a hand-built `Request`, HTTP/2).
+
+```typescript
+declare function hasRequestBody(event: IAppEvent): boolean;
+```
+
+```typescript
+if (hasRequestBody(event)) {
+    assertRequestContentType(event, 'application/json');
+}
+```
+
+### `matchMediaType`
+
+Check whether a media type, such as a raw `Content-Type` header value, matches a pattern: a media type, `type/*` or `type/*+suffix`. Parameters are ignored on both sides and matching is case-insensitive. A malformed media type never matches. Use it where no `IAppEvent` is at hand, e.g. on a plain `Request`.
+
+```typescript
+declare function matchMediaType(
+    mediaType: string,
+    pattern: string,
+): boolean;
+```
+
+```typescript
+const type = request.headers.get('content-type') ?? '';
+
+if (['application/json', 'application/*+json'].some((pattern) => matchMediaType(type, pattern))) {
+    // handle JSON
+}
+```
+
 ### `matchRequestContentType`
 
-Check whether the request's `Content-Type` matches the given type (a full media type or an extension such as `'json'`). Parameters are ignored and matching is case-insensitive. Returns `true` when the header is missing.
+Check whether the request's `Content-Type` matches the given type: a media type, a pattern by the rules of [`matchMediaType`](#matchmediatype), or an extension such as `'json'`. Parameters are ignored and matching is case-insensitive. Returns `true` when the header is missing.
 
 ```typescript
 declare function matchRequestContentType(
@@ -31,8 +69,8 @@ declare function matchRequestContentType(
 ```
 
 ```typescript
-if (matchRequestContentType(event, 'application/json')) {
-    // handle JSON
+if (matchRequestContentType(event, 'application/*+json')) {
+    // handle a JSON-based type such as application/vnd.api+json
 }
 ```
 
@@ -40,15 +78,25 @@ if (matchRequestContentType(event, 'application/json')) {
 
 Assert that the request's `Content-Type` is one of the given types and return the request media type (lowercased, without parameters). Throws an `AppError` with status `415` when the header is missing or the type is not listed, and `400` when the header is malformed. Parameters are ignored on both sides, matching is case-insensitive, and `type/*` and `type/*+suffix` patterns are supported.
 
+With `{ optional: true }`, a request without a body (see [`hasRequestBody`](#hasrequestbody)) passes and returns `undefined`.
+
 ```typescript
+type AssertRequestContentTypeOptions = {
+    optional?: boolean,
+};
+
 declare function assertRequestContentType(
     event: IAppEvent,
     types: string | string[],
-): string;
+    options?: AssertRequestContentTypeOptions,
+): string; // string | undefined with { optional: true }
 ```
 
 ```typescript
 const type = assertRequestContentType(event, ['application/json', 'application/*+json']);
+
+// accept a bodiless request, assert the type of any other
+const maybe = assertRequestContentType(event, 'application/json', { optional: true });
 ```
 
 ### `getRequestAcceptableContentTypes`
