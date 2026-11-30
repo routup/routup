@@ -13,8 +13,10 @@ Helpers are standalone, tree-shakeable functions for interacting with requests a
 | `getRequestAcceptableContentTypes(event)` | Get all acceptable content types |
 | `getRequestAcceptableContentType(event, input?)` | Get best matching content type |
 | `isRequestCacheable(event, modifiedTime)` | Check if the client cache is still valid |
-| `matchRequestContentType(event, type)` | Check request Content-Type |
-| `assertRequestContentType(event, types)` | Require a Content-Type, throw 415/400 otherwise |
+| `hasRequestBody(event)` | Check whether the request has a body (by its framing headers) |
+| `matchRequestContentType(event, type)` | Check request Content-Type (patterns such as `application/*+json` allowed) |
+| `assertRequestContentType(event, types, options?)` | Require a Content-Type, throw 415/400 otherwise; `{ optional: true }` lets a bodiless request pass |
+| `matchMediaType(mediaType, pattern)` | Match a media type string against a pattern |
 
 ## Response Helpers
 
