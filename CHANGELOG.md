@@ -6,6 +6,13 @@
 * **deps:** bump negotiator from 0.6.3 to 1.0.0 ([#700](https://github.com/routup/routup/issues/700)) ([84edd77](https://github.com/routup/routup/commit/84edd778b87d8baa9072319909385324f265e8a7))
 * **deps:** bump the minorandpatch group with 3 updates ([#758](https://github.com/routup/routup/issues/758)) ([c0117b3](https://github.com/routup/routup/commit/c0117b34c81f3be26f5c60a5ce71e7e81b6ed4ed))
 
+## [6.7.1](https://github.com/routup/routup/compare/v6.7.0...v6.7.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** bump the minorandpatch group across 1 directory with 3 updates ([#1039](https://github.com/routup/routup/issues/1039)) ([7b70fa7](https://github.com/routup/routup/commit/7b70fa71a9e8574fac6da66f0aefa624b02f30c7))
+
 ## [6.7.0](https://github.com/routup/routup/compare/v6.6.0...v6.7.0) (2026-11-30)
 
 
