@@ -6,6 +6,17 @@
 * **deps:** bump negotiator from 0.6.3 to 1.0.0 ([#700](https://github.com/routup/routup/issues/700)) ([84edd77](https://github.com/routup/routup/commit/84edd778b87d8baa9072319909385324f265e8a7))
 * **deps:** bump the minorandpatch group with 3 updates ([#758](https://github.com/routup/routup/issues/758)) ([c0117b3](https://github.com/routup/routup/commit/c0117b34c81f3be26f5c60a5ce71e7e81b6ed4ed))
 
+## [6.7.1](https://github.com/routup/routup/compare/v6.7.0...v6.7.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump minimatch from 11.0.10 to 11.0.31 ([#1049](https://github.com/routup/routup/issues/1049)) ([26adaa7](https://github.com/routup/routup/commit/26adaa783f379754009a0e243b183986db1aca41))
+* **deps:** bump codecov/codecov-action from 7.1.1 to 7.2.0 ([#1048](https://github.com/routup/routup/issues/1048)) ([e086cc2](https://github.com/routup/routup/commit/e086cc2385d01f5b7fa329bbbf0242d7380020d0))
+* **deps:** bump the minorandpatch group across 1 directory with 3 updates ([#1039](https://github.com/routup/routup/issues/1039)) ([7b70fa7](https://github.com/routup/routup/commit/7b70fa71a9e8574fac6da66f0aefa624b02f30c7))
+* **deps:** bump the minorandpatch group across 1 directory with 3 updates ([#1047](https://github.com/routup/routup/issues/1047)) ([f0d8d48](https://github.com/routup/routup/commit/f0d8d48abe37a1895991acceaaeeff30dc50102d))
+* **deps:** bump the minorandpatch group with 3 updates ([#1042](https://github.com/routup/routup/issues/1042)) ([464cfd0](https://github.com/routup/routup/commit/464cfd0bcbfc3d501556444f6c8fab8f47b0477a))
+
 ## [6.7.0](https://github.com/routup/routup/compare/v6.6.0...v6.7.0) (2026-11-30)
 
 
